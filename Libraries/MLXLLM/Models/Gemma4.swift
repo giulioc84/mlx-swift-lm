@@ -68,10 +68,13 @@ public class Gemma4Model: Module, LLMModel, KVCacheDimensionProvider {
             let startsWithModel = k.hasPrefix("model.")
             k = k.replacingOccurrences(of: "model.", with: "", options: .anchored)
 
-            // Skip vision/audio weights
+            // Skip vision/audio weights. `vision_embedder` is the Gemma 4 12B "unified"
+            // model's patch embedder — present in that checkpoint but absent from the
+            // smaller unified variants this loader was first written against, so without
+            // it the text-only extraction throws `unhandledKeys(["vision_embedder"])`.
             if k.hasPrefix("vision_tower") || k.hasPrefix("multi_modal_projector")
                 || k.hasPrefix("audio_tower") || k.hasPrefix("embed_audio")
-                || k.hasPrefix("embed_vision")
+                || k.hasPrefix("embed_vision") || k.hasPrefix("vision_embedder")
             {
                 continue
             }
